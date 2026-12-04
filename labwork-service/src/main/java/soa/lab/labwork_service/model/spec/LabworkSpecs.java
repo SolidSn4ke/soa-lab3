@@ -8,6 +8,6 @@ public class LabworkSpecs {
 
 	public static final SpecsProvider<LabworkEntity> specsProvider = new SpecsProvider<>(
 			List.of("name", "difficulty", "discipline.name"),
-			List.of("id", "coordinates.x", "coordinates.y", "creationDate", "minimalPoint", "averagePoint"));
+			List.of("id", "coordinates.x", "coordinates.y", "minimalPoint", "averagePoint"), List.of("creationDate"));
 
 }

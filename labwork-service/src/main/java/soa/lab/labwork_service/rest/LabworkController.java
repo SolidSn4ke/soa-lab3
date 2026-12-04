@@ -33,7 +33,6 @@ public class LabworkController {
 
 	final LabworkService labworkService;
 
-	// TODO: creationDate spec
 	@GetMapping(produces = { MediaType.APPLICATION_XML_VALUE })
 	public PageInfo<LabworkDto> getLabworks(Pageable pageable, @RequestParam(defaultValue = "") List<String> search) {
 		return labworkService.getAll(pageable, search);
