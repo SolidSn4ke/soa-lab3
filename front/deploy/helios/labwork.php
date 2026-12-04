@@ -1,8 +1,7 @@
 <?php
 declare(strict_types=1);
-const DISCIPLINE_BACKEND = 'https://127.0.0.1:42792/discipline-service';
-const LABWORK_BACKEND = 'https://127.0.0.1:42700/labwork-service';
-const LABWORK_CERT_SHA256 = 'b9f1afb32a3a961279c12e7edb1c811faa94eb61613818fe01446ad954081580';
+const DISCIPLINE_BACKEND = 'https://127.0.0.1:42799/discipline-service';
+const LABWORK_BACKEND = 'https://127.0.0.1:42700';
 const MAX_REQUEST_BYTES = 8 * 1024 * 1024;
 const MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
 
@@ -66,21 +65,11 @@ if (
 if (preg_match('~^/(?:labworks|disciplines)(?:/|$)~', $decodedPath)) {
     $backend = LABWORK_BACKEND;
     $service = 'labwork-service';
-    $sslContext = [
-        'verify_peer' => false,
-        'verify_peer_name' => false,
-        'peer_fingerprint' => ['sha256' => LABWORK_CERT_SHA256],
-    ];
+    $certificate = __DIR__ . '/certs/gateway.crt';
 } elseif (str_starts_with($decodedPath, '/bars/discipline/')) {
     $backend = DISCIPLINE_BACKEND;
     $service = 'discipline-service';
-    $sslContext = [
-        'verify_peer' => true,
-        'verify_peer_name' => true,
-        'peer_name' => 'localhost',
-        'allow_self_signed' => true,
-        'cafile' => __DIR__ . '/certs/jetty.crt',
-    ];
+    $certificate = __DIR__ . '/certs/haproxy.crt';
 } else {
     fail(404, 'Unknown API resource');
 }
@@ -120,7 +109,12 @@ $context = stream_context_create([
         'follow_location' => 0,
         'timeout' => 15,
     ],
-    'ssl' => $sslContext,
+    'ssl' => [
+        'verify_peer' => true,
+        'verify_peer_name' => true,
+        'peer_name' => 'localhost',
+        'cafile' => $certificate,
+    ],
 ]);
 
 $upstream = @fopen($url, 'rb', false, $context);
@@ -140,16 +134,10 @@ if ($upstream === false) {
         writeLog('OPENSSL | ' . $sslError);
     }
 
-    if (isset($sslContext['cafile'])) {
-        writeLog(
-            'SSL CONFIG | ' . $service . ' | certificate exists: ' .
-            (is_file($sslContext['cafile']) ? 'yes' : 'no') .
-            ' | certificate readable: ' .
-            (is_readable($sslContext['cafile']) ? 'yes' : 'no')
-        );
-    } else {
-        writeLog('SSL CONFIG | ' . $service . ' | SHA-256 pin: ' . LABWORK_CERT_SHA256);
-    }
+    writeLog(
+        'SSL CONFIG | ' . $service . ' | certificate: ' . $certificate .
+        ' | readable: ' . (is_readable($certificate) ? 'yes' : 'no')
+    );
 
     fail(502, 'Cannot connect to ' . $service);
 }
