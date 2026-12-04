@@ -1,0 +1,31 @@
+<app-modal (closed)="close()">
+    <h2 class="form__title">
+        {{isEditMode ? 'Edit Discipline' : 'Create Discipline'}}
+    </h2>
+
+    <form class="default-text form" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <label for="name">Name:</label>
+        <input id="name" type="text" formControlName="name" placeholder="Enter discipline name"
+            [class.input--error]="form.get('name')?.invalid && form.get('name')?.touched" />
+        @if (form.get('name')?.hasError('required') && form.get('name')?.touched){
+        <span class="error small-text form__error">Name is required</span>
+        }
+
+        <label for="labsCount">Labs Count:</label>
+        <input id="labsCount" formControlName="labsCount" type="number" placeholder="Enter labs count"
+            [class.input--error]="form.get('labsCount')?.invalid && form.get('labsCount')?.touched" />
+        @if (form.get('labsCount')?.hasError('required') && form.get('labsCount')?.touched){
+        <span class="error small-text form__error">Labs Count is required</span>
+        }
+
+        @if (errorMessage){
+        <p>{{errorMessage}}</p>
+        }
+
+        <div class="form__actions">
+            <button class="button button--primary form__actions--submit" type="submit"
+                [disabled]="isSaving">Submit</button>
+            <button class="button button--red form__actions--cancel" type="button" (click)="close()">Cancel</button>
+        </div>
+    </form>
+</app-modal>

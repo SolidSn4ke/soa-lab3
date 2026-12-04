@@ -1,0 +1,146 @@
+<section class="hero">
+    <div class="container">
+        <h1>Labworks</h1>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <h2>Funny Options</h2>
+        <div class="default-text labworks__funny-options">
+            <label for="difficulty">Difficulty:</label>
+
+            <select id="difficulty" name="difficulty" [(ngModel)]="difficulty">
+                <option [ngValue]="null">Select difficulty</option>
+                <option value="EASY">Easy</option>
+                <option value="NORMAL">Normal</option>
+                <option value="VERY_HARD">Very Hard</option>
+                <option value="IMPOSSIBLE">Impossible</option>
+                <option value="HOPELESS">Hopeless</option>
+            </select>
+
+            <button class="button button--secondary" (click)="onRemoveByDifficultyClick()">
+                Remove by Difficulty
+            </button>
+
+            @if (showDifficultyError) {
+            <span class="error">Difficulty is required</span>
+            }
+        </div>
+    </div>
+</section>
+
+<app-filter-panel [filters]="filters" [fields]="filterFields" (filtersChange)="filters = $event"
+    (apply)="applyFilters()" />
+
+<section>
+    <div class="container">
+        <h2>Elements</h2>
+
+        <div class="actions default-text">
+            <button class="button button--primary" (click)="onCreateLabworkClick()">
+                Create Labwork
+            </button>
+            <button class="button button--red" (click)="clearSort()">
+                Clear Sort
+            </button>
+        </div>
+
+        @if (isFormOpen) {
+        <app-labwork-form [labwork]="null" (saved)="onLabworkSaved()" (closed)="closeForm()" />
+        }
+
+        <div class="table-container" [class.table-container--loading]="isLoading()">
+            @if (isLoading()) {
+            <div class="loading">
+                <span class="loading__circle"></span>
+                <span class="loading__text small-text">
+                    Loading...
+                </span>
+            </div>
+            } @else {
+            <div class="table__wrapper default-text">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th (click)="onSortClick('id')">
+                                <span>ID</span>
+                                @if (getSort('id')){
+                                <span class="sort-arrow">
+                                    {{ getSort('id') === 'desc' ? '↑' : '↓' }}
+                                </span>
+                                }
+                            </th>
+                            <th (click)="onSortClick('name')">
+                                <span>Name</span>
+                                @if (getSort('name')){
+                                <span class="sort-arrow">
+                                    {{ getSort('name') === 'desc' ? '↑' : '↓' }}
+                                </span>
+                                }
+                            </th>
+                            <th (click)="onSortClick('difficulty')">
+                                <span>Difficulty</span>
+                                @if (getSort('difficulty')){
+                                <span class="sort-arrow">
+                                    {{ getSort('difficulty') === 'desc' ? '↑' : '↓' }}
+                                </span>
+                                }
+                            </th>
+                            <th (click)="onSortClick('minimalPoint')">
+                                <span>Minimal Point</span>
+                                @if (getSort('minimalPoint')){
+                                <span class="sort-arrow">
+                                    {{ getSort('minimalPoint') === 'desc' ? '↑' : '↓' }}
+                                </span>
+                                }
+                            </th>
+                            <th (click)="onSortClick('averagePoint')">
+                                <span>Average Point</span>
+                                @if (getSort('averagePoint')){
+                                <span class="sort-arrow">
+                                    {{ getSort('averagePoint') === 'desc' ? '↑' : '↓' }}
+                                </span>
+                                }
+                            </th>
+                            <th (click)="onSortClick('creationDate')">
+                                <span>Creation date</span>
+                                @if (getSort('creationDate')){
+                                <span class="sort-arrow">
+                                    {{ getSort('creationDate') === 'desc' ? '↑' : '↓' }}
+                                </span>
+                                }
+                            </th>
+                            <th (click)="onSortClick('discipline.name')">
+                                <span>Discipline</span>
+                                @if (getSort('discipline.name')){
+                                <span class="sort-arrow">
+                                    {{ getSort('discipline.name') === 'desc' ? '↑' : '↓' }}
+                                </span>
+                                }
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (labwork of labworks; track labwork.id) {
+                        <tr (click)="onLabworkClick(labwork.id)">
+                            <td>{{ labwork.id }}</td>
+                            <td>{{ labwork.name }}</td>
+                            <td>{{labwork.difficulty}}</td>
+                            <td>{{labwork.minimalPoint}}</td>
+                            <td>{{labwork.averagePoint}}</td>
+                            <td>{{ formatCreationDate(labwork.creationDate) | date: 'dd.MM.yyyy' }}</td>
+                            <td>{{labwork.discipline?.name}}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+
+            <app-pagination [currentPage]="currentPage" [totalPages]="totalPages" [totalElements]="totalElements"
+                [visiblePages]="visiblePages" (pageChange)="goToPage($event)" />
+        </div>
+    </div>
+</section>
