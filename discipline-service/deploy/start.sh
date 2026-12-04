@@ -1,5 +1,8 @@
 #!/bin/sh
 
+export JAVA_VERSION=21
+export _JAVA_OPTIONS="-XX:MaxHeapSize=512m -XX:MaxMetaspaceSize=128m"
+
 cd "$(dirname "$0")"
 
 # Загружаем настройки
