@@ -87,6 +87,11 @@
                   "glob": "labwork.php",
                   "input": "deploy/helios",
                   "output": "api"
+                },
+                {
+                  "glob": "*.crt",
+                  "input": "deploy/helios/certs",
+                  "output": "api/certs"
                 }
               ]
             },
@@ -111,7 +116,8 @@
               "buildTarget": "front:build:production"
             },
             "development": {
-              "buildTarget": "front:build:development"
+              "buildTarget": "front:build:development",
+              "proxyConfig": "proxy.conf.mjs"
             }
           },
           "defaultConfiguration": "development"

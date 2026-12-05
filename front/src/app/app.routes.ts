@@ -4,6 +4,7 @@ import { NotFound } from './pages/not-found/not-found';
 import { LabworkDetails } from './pages/labwork-details/labwork-details';
 import { Disciplines } from './pages/disciplines/disciplines';
 import { DisciplineDetails } from './pages/discipline-details/discipline-details';
+import { LoadBalance } from './pages/load-balance/load-balance';
 
 export const routes: Routes = [
     {
@@ -26,6 +27,10 @@ export const routes: Routes = [
     {
         path: 'disciplines/:id',
         component: DisciplineDetails
+    },
+    {
+        path: 'load-balance',
+        component: LoadBalance
     },
     {
         path: '**',

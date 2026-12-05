@@ -1,0 +1,52 @@
+<section class="hero">
+    <div class="container">
+        <h1>LoadBalance</h1>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <h2>labwork-service</h2>
+        <div class="actions default-text">
+            <button type="button" class="button button--primary" (click)="refresh()" [disabled]="isLoading()">
+                Refresh
+            </button>
+        </div>
+
+        @if (isLoading()) {
+        <div class="loading" role="status">
+            <span class="loading__circle" aria-hidden="true"></span>
+            <span class="loading__text small-text">Loading...</span>
+        </div>
+        }
+
+        @if (hasError()) {
+        <p class="error default-text" role="status">Could not load Ribbon statistics.</p>
+        }
+
+        @if (servers().length) {
+        <div class="table__wrapper default-text">
+            <table class="table" aria-label="Ribbon statistics for labwork-service">
+                <thead>
+                    <tr>
+                        <th scope="col">Host</th>
+                        <th scope="col">Total Requests</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (server of servers(); track server.host) {
+                    <tr>
+                        <td>{{ server.host }}</td>
+                        <td>{{ server.totalRequests }}</td>
+                        <td [class.error]="!server.isAlive">{{ server.isAlive ? 'Up' : 'Down' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        } @else if (!isLoading() && !hasError()) {
+        <p class="text-secondary default-text">No instances found.</p>
+        }
+    </div>
+</section>

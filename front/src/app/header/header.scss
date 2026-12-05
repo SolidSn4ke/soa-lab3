@@ -48,3 +48,23 @@
         }
     }
 }
+
+@media (max-width: 600px) {
+    .header {
+        &__container {
+            width: calc(100% - 24px);
+        }
+
+        &__title {
+            font-size: 18px;
+        }
+
+        &__nav {
+            flex: 0 0 auto;
+        }
+
+        &__link {
+            padding-inline: clamp(5px, 2vw, 12px);
+        }
+    }
+}

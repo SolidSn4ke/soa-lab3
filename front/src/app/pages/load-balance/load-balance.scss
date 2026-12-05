@@ -1,0 +1,22 @@
+.table {
+    min-width: 0;
+
+    th,
+    td {
+        padding-inline: clamp(8px, 2vw, 20px);
+    }
+
+    th,
+    tbody tr:hover {
+        cursor: default;
+    }
+
+    tbody tr:hover {
+        background-color: var(--color-surface-hover);
+        color: var(--color-text-primary);
+    }
+}
+
+.error {
+    margin-bottom: 10px;
+}

@@ -62,7 +62,7 @@ if (
 ) {
     fail(400, 'Invalid API path');
 }
-if (preg_match('~^/(?:labworks|disciplines)(?:/|$)~', $decodedPath)) {
+if ($decodedPath === '/ribbon/labwork-service' || preg_match('~^/(?:labworks|disciplines)(?:/|$)~', $decodedPath)) {
     $backend = LABWORK_BACKEND;
     $service = 'labwork-service';
     $certificate = __DIR__ . '/certs/gateway.crt';
