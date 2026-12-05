@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: eureka-haproxy-adapter
+
+  main:
+    web-application-type: none
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:17522/eureka/
+
+    register-with-eureka: false
+    fetch-registry: true
+    registry-fetch-interval-seconds: 5
+
+adapter:
+  haproxy:
+    host: 127.0.0.1
+    port: 42797
+    backend: discipline_back
+
+  synchronization:
+    interval: 5000
