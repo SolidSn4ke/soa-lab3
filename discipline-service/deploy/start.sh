@@ -1,32 +1,56 @@
-#!/bin/sh
+#!/usr/bin/env bash
+set -euo pipefail
 
-export JAVA_VERSION=21
-export _JAVA_OPTIONS="-XX:MaxHeapSize=512m -XX:MaxMetaspaceSize=128m"
+start_haproxy=true
+if [[ "${1:-}" == --skip-haproxy && $# == 1 ]]; then
+    start_haproxy=false
+elif (( $# != 0 )); then
+    printf 'Usage: %s [--skip-haproxy]\n' "$0" >&2
+    exit 2
+fi
 
-cd "$(dirname "$0")"
+root_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$root_dir"
 
-# Загружаем настройки
-. ./.env
+source "$root_dir/start-instance.sh"
 
-# Первый экземпляр
-echo "Starting discipline-service on port 42702..."
-nohup java -jar app.jar \
-    --server.port=42702 \
-    --server.address=127.0.0.1 \
-    --labwork-service.base-url="$LABWORK_SERVICE_URL" \
-    > discipline1.log 2>&1 &
+run_dir="$root_dir/.run"
+proxy_config="$root_dir/haproxy.cfg"
 
-# Второй экземпляр
-echo "Starting discipline-service on port 42703..."
-nohup java -jar app.jar \
-    --server.port=42703 \
-    --server.address=127.0.0.1 \
-    --labwork-service.base-url="$LABWORK_SERVICE_URL" \
-    > discipline2.log 2>&1 &
+if [[ "$start_haproxy" == true ]]; then
+    for file in .env "$proxy_config"; do
+        if [[ ! -r "$file" ]]; then
+            printf 'Required file not found or unreadable: %s\n' "$file" >&2
+            exit 1
+        fi
+    done
 
-# HAProxy
-echo "Starting HAProxy..."
-nohup "$HAPROXY_BIN" -f haproxy.cfg \
-    > haproxy.log 2>&1 &
+    source ./.env
+    : "${HAPROXY_BIN:?Set HAPROXY_BIN in .env}"
+    if ! command -v "$HAPROXY_BIN" >/dev/null; then
+        printf 'HAProxy not found: %s\n' "$HAPROXY_BIN" >&2
+        exit 1
+    fi
+fi
 
-echo "All services started!"
+unset _JAVA_OPTIONS
+umask 077
+mkdir -p "$run_dir"
+lock_dir="$run_dir/start.lock"
+if ! mkdir "$lock_dir" 2>/dev/null; then
+    printf 'Start is already in progress or a lock was left behind: %s\n' "$lock_dir" >&2
+    exit 1
+fi
+trap 'rmdir "$lock_dir"' EXIT
+
+if [[ "$start_haproxy" == true ]]; then
+    "$HAPROXY_BIN" -c -f "$proxy_config"
+fi
+
+for port in 42702 42703; do
+    start_instance "$port"
+done
+
+if [[ "$start_haproxy" == true ]]; then
+    start_process "$run_dir" haproxy "-db -f $proxy_config" '' "$HAPROXY_BIN" -db -f "$proxy_config"
+fi

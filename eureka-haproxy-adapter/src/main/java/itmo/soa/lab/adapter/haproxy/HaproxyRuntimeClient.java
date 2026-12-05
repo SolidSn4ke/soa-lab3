@@ -66,9 +66,16 @@ public class HaproxyRuntimeClient {
         String server = properties.haproxy().backend()
                 + "/" + name;
 
-        execute("add server " + server + " " + address + " check");
-        execute("enable server " + server);
-        execute("enable health " + server);
+        executeChecked("add server " + server + " " + address + " check", "New server registered.");
+        executeChecked("enable server " + server, "");
+        executeChecked("enable health " + server, "");
+    }
+
+    private void executeChecked(String command, String successResponse) {
+        String response = String.join("\n", execute(command)).strip();
+        if (!response.equals(successResponse)) {
+            throw new IllegalStateException("HAProxy command failed: " + command + ". Reply: " + response);
+        }
     }
 
     public void removeServer(String name) {
