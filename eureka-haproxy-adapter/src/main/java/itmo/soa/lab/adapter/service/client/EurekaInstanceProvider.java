@@ -1,19 +1,18 @@
-package itmo.soa.lab.adapter.discovery;
+package itmo.soa.lab.adapter.service.client;
 
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
-@Component
+@Service
+@RequiredArgsConstructor
 public class EurekaInstanceProvider {
 
     private final DiscoveryClient discoveryClient;
-
-    public EurekaInstanceProvider(DiscoveryClient discoveryClient) {
-        this.discoveryClient = discoveryClient;
-    }
 
     public List<ServiceInstance> getDisciplineInstances() {
         return discoveryClient.getInstances("DISCIPLINE-SERVICE");

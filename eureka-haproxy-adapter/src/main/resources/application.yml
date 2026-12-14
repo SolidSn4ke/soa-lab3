@@ -19,6 +19,4 @@ adapter:
     host: 127.0.0.1
     port: 42797
     backend: discipline_back
-
-  synchronization:
-    interval: 5000
+    

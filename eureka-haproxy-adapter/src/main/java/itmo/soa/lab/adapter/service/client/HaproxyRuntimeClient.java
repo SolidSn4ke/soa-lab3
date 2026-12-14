@@ -1,30 +1,28 @@
-package itmo.soa.lab.adapter.haproxy;
+package itmo.soa.lab.adapter.service.client;
 
-import org.springframework.stereotype.Component;
-import itmo.soa.lab.adapter.config.AdapterProperties;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import java.io.*;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 
-@Component
+@Service
 public class HaproxyRuntimeClient {
 
-    private final AdapterProperties properties;
+    @Value("${adapter.haproxy.host}")
+    String host;
 
-    public HaproxyRuntimeClient(AdapterProperties properties) {
-        this.properties = properties;
-    }
+    @Value("${adapter.haproxy.port}")
+    Integer port;
+
+    @Value("${adapter.haproxy.backend}")
+    String backend;
 
     public List<String> execute(String command) {
-
-        var haproxy = properties.haproxy();
-
         try (
-                Socket socket = new Socket(
-                        haproxy.host(),
-                        haproxy.port());
+                Socket socket = new Socket(host, port);
 
                 BufferedWriter writer = new BufferedWriter(
                         new OutputStreamWriter(socket.getOutputStream()));
@@ -36,7 +34,6 @@ public class HaproxyRuntimeClient {
             writer.write(command);
             writer.newLine();
 
-            // Закрываем CLI-сессию после выполнения команды
             writer.write("quit");
             writer.newLine();
             writer.flush();
@@ -44,27 +41,19 @@ public class HaproxyRuntimeClient {
             List<String> response = new ArrayList<>();
             String line;
 
-            while ((line = reader.readLine()) != null) {
+            while ((line = reader.readLine()) != null)
                 response.add(line);
-            }
 
             return response;
 
         } catch (IOException e) {
-            throw new RuntimeException(
-                    "Failed to communicate with HAProxy",
-                    e);
+            throw new RuntimeException("Failed to communicate with HAProxy", e);
         }
     }
 
     public void addServer(String name, String host, int port) {
-
-        String address = host.contains(":")
-                ? "[" + host + "]:" + port
-                : host + ":" + port;
-
-        String server = properties.haproxy().backend()
-                + "/" + name;
+        String address = host + ":" + port;
+        String server = backend + "/" + name;
 
         executeChecked("add server " + server + " " + address + " check", "New server registered.");
         executeChecked("enable server " + server, "");
@@ -80,14 +69,11 @@ public class HaproxyRuntimeClient {
 
     public void removeServer(String name) {
 
-        String server = properties.haproxy().backend()
-                + "/" + name;
+        String server = backend + "/" + name;
 
         execute("disable server " + server);
 
-        execute(
-                "wait 2s srv-removable " + server
-                        + "; del server " + server);
+        execute("wait 2s srv-removable " + server + "; del server " + server);
     }
 
     public List<String> getServerNames() {
@@ -120,9 +106,7 @@ public class HaproxyRuntimeClient {
                 continue;
             }
 
-            if (columns[pxnameIndex].equals(properties.haproxy().backend())
-                    && !columns[svnameIndex].equals("BACKEND")) {
-
+            if (columns[pxnameIndex].equals(backend) && !columns[svnameIndex].equals("BACKEND")) {
                 result.add(columns[svnameIndex]);
             }
         }
