@@ -5,64 +5,44 @@ import itmo.soa.lab.adapter.util.command.executor.SocketCommandExecutor;
 import itmo.soa.lab.adapter.util.command.type.HaproxyCommand;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
+@Slf4j
 public class HaproxyRuntimeClient {
 
-    @Value("${adapter.haproxy.host}")
     String host;
 
-    @Value("${adapter.haproxy.port}")
     Integer port;
 
-    @Value("${adapter.haproxy.backend}")
     String backend;
 
     CommandExecutor<List<String>> commandExecutor;
 
-    public HaproxyRuntimeClient() {
+    public HaproxyRuntimeClient(
+        @Value("${adapter.haproxy.host}") String host,
+        @Value("${adapter.haproxy.port}") Integer port,
+        @Value("${adapter.haproxy.backend}") String backend
+    ) {
+        this.host = host;
+        this.port = port;
+        this.backend = backend;
         commandExecutor = new SocketCommandExecutor(host, port);
     }
-
-    // public List<String> execute(String command) {
-    //     try (
-    //         Socket socket = new Socket(host, port);
-    //         BufferedWriter writer = new BufferedWriter(
-    //             new OutputStreamWriter(socket.getOutputStream())
-    //         );
-    //         BufferedReader reader = new BufferedReader(
-    //             new InputStreamReader(socket.getInputStream())
-    //         )
-    //     ) {
-    //         socket.setSoTimeout(3000);
-
-    //         writer.write(command);
-    //         writer.newLine();
-
-    //         writer.write("quit");
-    //         writer.newLine();
-    //         writer.flush();
-
-    //         List<String> response = new ArrayList<>();
-    //         String line;
-
-    //         while ((line = reader.readLine()) != null) response.add(line);
-
-    //         return response;
-    //     } catch (IOException e) {
-    //         throw new RuntimeException("Failed to communicate with HAProxy", e);
-    //     }
-    // }
 
     public void addServer(String name, String host, int port) {
         String address = String.format("%s:%d", host, port);
         String server = String.format("%s/%s", backend, name);
 
+        log.info(
+            String.format("Adding server %s with address %s", server, address)
+        );
+
         commandExecutor.execute(HaproxyCommand.ADD_SERVER, new String[] {
-            address,
             server,
+            address,
         });
         commandExecutor.execute(HaproxyCommand.ENABLE, new String[] {
             "server",
@@ -73,15 +53,6 @@ public class HaproxyRuntimeClient {
             server,
         });
     }
-
-    // private void executeChecked(String command, String successResponse) {
-    //     String response = String.join("\n", execute(command)).strip();
-    //     if (!response.equals(successResponse)) {
-    //         throw new IllegalStateException(
-    //             "HAProxy command failed: " + command + ". Reply: " + response
-    //         );
-    //     }
-    // }
 
     public void removeServer(String name) {
         String server = String.format("%s/%s", backend, name);

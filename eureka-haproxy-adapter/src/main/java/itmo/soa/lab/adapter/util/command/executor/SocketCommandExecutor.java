@@ -10,8 +10,10 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @AllArgsConstructor
+@Slf4j
 public class SocketCommandExecutor implements CommandExecutor<List<String>> {
 
     private String host;
@@ -20,6 +22,9 @@ public class SocketCommandExecutor implements CommandExecutor<List<String>> {
 
     @Override
     public List<String> execute(Command command, String[] args) {
+        log.info(
+            String.format("Executing command %s", command.getStringValue(args))
+        );
         try (
             Socket socket = new Socket(host, port);
             BufferedWriter writer = new BufferedWriter(
@@ -40,6 +45,13 @@ public class SocketCommandExecutor implements CommandExecutor<List<String>> {
 
             return response;
         } catch (IOException e) {
+            log.error(
+                String.format(
+                    "Error during execution of command %s\n%s",
+                    command.getStringValue(args),
+                    e.getMessage()
+                )
+            );
             throw new RuntimeException("Failed to communicate with HAProxy", e);
         }
     }
