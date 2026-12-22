@@ -2,3 +2,4 @@
 !.env.example
 .vscode
 *.log
+.DS_Store

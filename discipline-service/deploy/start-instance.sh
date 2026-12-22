@@ -86,7 +86,7 @@ start_instance() (
 
     start_process "$root_dir/.run" "discipline-service-$port" "-jar $jar --server.port=$port" \
         'Started DisciplineServiceApplication in ' \
-        "$java" -Xms32m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC \
+        "$java" -Xms32m -Xms16m -Xmx128m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC \
         -jar "$jar" "--server.port=$port" "--server.address=$host" \
         "--eureka.instance.hostname=$host" --eureka.instance.prefer-ip-address=false \
         "--labwork-service.base-url=$LABWORK_SERVICE_URL"

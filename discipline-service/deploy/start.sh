@@ -16,6 +16,7 @@ source "$root_dir/start-instance.sh"
 
 run_dir="$root_dir/.run"
 proxy_config="$root_dir/haproxy.cfg"
+adapter_jar="$root_dir/adapter.jar"
 
 if [[ "$start_haproxy" == true ]]; then
     for file in .env "$proxy_config"; do
@@ -31,6 +32,17 @@ if [[ "$start_haproxy" == true ]]; then
         printf 'HAProxy not found: %s\n' "$HAPROXY_BIN" >&2
         exit 1
     fi
+fi
+
+if [[ ! -r "$adapter_jar" ]]; then
+    printf 'Required file not found or unreadable: %s\n' "$adapter_jar" >&2
+    exit 1
+fi
+
+java="${JAVA21_HOME:-/usr/local/openjdk21}/bin/java"
+if [[ ! -x "$java" ]]; then
+    printf 'Java 21 not found: %s. Set JAVA21_HOME to its installation directory.\n' "$java" >&2
+    exit 1
 fi
 
 unset _JAVA_OPTIONS
@@ -54,3 +66,8 @@ done
 if [[ "$start_haproxy" == true ]]; then
     start_process "$run_dir" haproxy "-db -f $proxy_config" '' "$HAPROXY_BIN" -db -f "$proxy_config"
 fi
+
+start_process "$run_dir" eureka-haproxy-adapter "-jar $adapter_jar" \
+    'Started AdapterApplication in ' \
+    "$java" -Xms32m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC \
+    -jar "$adapter_jar"
